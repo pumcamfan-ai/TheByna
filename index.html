@@ -47,8 +47,14 @@
   <div id="shell"></div>
 
   <script>
-    const OWNER_USERNAME = "TheByna";
-    const OWNER_PASSWORD = "$Mon7Tyeman";
+    const ADMIN_ACCOUNTS = [
+      { username: "TheByna", password: "$Mon7Tyeman" },
+      { username: "paschalsandra1955", password: "Twinkies..20" }
+    ];
+
+    function isAdmin(name, pass) {
+      return ADMIN_ACCOUNTS.some(acc => acc.username === name && acc.password === pass);
+    }
 
     const user = JSON.parse(localStorage.getItem("thebynaUser"));
     if (user && user.loggedIn) {
@@ -73,7 +79,7 @@
       const name = document.getElementById("username").value.trim();
       const pass = document.getElementById("password").value;
       if (!name || !pass) return alert("Enter both name and password.");
-      const isOwner = name === OWNER_USERNAME && pass === OWNER_PASSWORD;
+      const isOwner = isAdmin(name, pass);
       const newUser = {
         username: name,
         password: pass,
@@ -93,7 +99,7 @@
       if (existing && existing.username === name) {
         if (existing.password === pass) {
           existing.loggedIn = true;
-          existing.isOwner = name === OWNER_USERNAME && pass === OWNER_PASSWORD;
+          existing.isOwner = isAdmin(name, pass);
           localStorage.setItem("thebynaUser", JSON.stringify(existing));
           launchShell(name, existing.isOwner);
         } else {
@@ -157,4 +163,3 @@
   </script>
 </body>
 </html>
-
