@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Movement Zone</title>
+  <style>
+    body {
+      background-color: #000;
+      margin: 0;
+      overflow: hidden;
+      font-family: sans-serif;
+      color: white;
+      text-align: center;
+    }
+    #gameArea {
+      width: 400px;
+      height: 400px;
+      background: url('https://tse2.mm.bing.net/th/id/OIP.6EZd01Qgfvk-2zxfrte_FgHaEJ?rs=1&pid=ImgDetMain&o=7&rm=3') center/cover; /* Replace with your own map if needed */
+      margin: 40px auto;
+      position: relative;
+      border: 2px solid #fff;
+    }
+    #player {
+      width: 40px;
+      height: 40px;
+      background: lime;
+      position: absolute;
+      top: 180px;
+      left: 180px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Movement Zone</h2>
+  <p>Use W A S D to move</p>
+  <div id="gameArea">
+    <div id="player"></div>
+  </div>
+
+  <script>
+    const player = document.getElementById("player");
+    let topPos = 180;
+    let leftPos = 180;
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "w") topPos -= 10;
+      if (e.key === "s") topPos += 10;
+      if (e.key === "a") leftPos -= 10;
+      if (e.key === "d") leftPos += 10;
+
+      // Boundary lock
+      topPos = Math.max(0, Math.min(360, topPos));
+      leftPos = Math.max(0, Math.min(360, leftPos));
+
+      player.style.top = topPos + "px";
+      player.style.left = leftPos + "px";
+
+      console.log("Moved: " + e.key);
+    });
+  </script>
+</body>
+</html>

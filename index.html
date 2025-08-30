@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TheByna: #FREESHELP Version</title>
+  <style>
+    body {
+      background-color: #111;
+      color: #eee;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+    .launcher, .login-btn {
+      margin: 10px;
+      padding: 15px 30px;
+      background-color: #333;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .launcher:hover, .login-btn:hover {
+      background-color: #555;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    .banner {
+      background-color: orange;
+      color: white;
+      padding: 15px;
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    iframe {
+      width: 420px;
+      height: 420px;
+      border: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="shell"></div>
+
+  <script>
+    const OWNER_USERNAME = "TheByna";
+    const OWNER_PASSWORD = "$Mon7Tyeman";
+
+    const user = JSON.parse(localStorage.getItem("thebynaUser"));
+    if (user && user.loggedIn) {
+      launchShell(user.username, user.isOwner);
+    } else {
+      showLoginForm();
+    }
+
+    function showLoginForm() {
+      document.getElementById("shell").innerHTML = `
+        <h1>TheByna</h1>
+        <h2>#FREESHELP Version</h2>
+        <h3>Create or Login to Your TheByna Account</h3>
+        <input type="text" id="username" placeholder="Enter your name" /><br><br>
+        <input type="password" id="password" placeholder="Enter password" /><br><br>
+        <button class="login-btn" onclick="createAccount()">Create Account</button>
+        <button class="login-btn" onclick="login()">Login</button>
+      `;
+    }
+
+    function createAccount() {
+      const name = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value;
+      if (!name || !pass) return alert("Enter both name and password.");
+      const isOwner = name === OWNER_USERNAME && pass === OWNER_PASSWORD;
+      const newUser = {
+        username: name,
+        password: pass,
+        created: new Date().toISOString(),
+        loggedIn: true,
+        isOwner: isOwner
+      };
+      localStorage.setItem("thebynaUser", JSON.stringify(newUser));
+      launchShell(name, isOwner);
+    }
+
+    function login() {
+      const name = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value;
+      if (!name || !pass) return alert("Enter both name and password.");
+      let existing = JSON.parse(localStorage.getItem("thebynaUser"));
+      if (existing && existing.username === name) {
+        if (existing.password === pass) {
+          existing.loggedIn = true;
+          existing.isOwner = name === OWNER_USERNAME && pass === OWNER_PASSWORD;
+          localStorage.setItem("thebynaUser", JSON.stringify(existing));
+          launchShell(name, existing.isOwner);
+        } else {
+          alert("Wrong password.");
+        }
+      } else {
+        alert("Account not found. Try creating one.");
+      }
+    }
+
+    function launchShell(username, isOwner) {
+      let adminPanel = "";
+      if (isOwner) {
+        adminPanel = `
+          <div style="margin-top:20px;">
+            <h3 style="color:#0f0;">ADMIN MODE ACTIVE</h3>
+            <button class="launcher" onclick="logEvent('Admin override triggered')">Trigger Admin Override</button>
+          </div>
+        `;
+      }
+
+      document.getElementById("shell").innerHTML = `
+        <div class="banner">Play Limited Games For Free Shelp)</div>
+        <h1>Welcome to TheByna, ${username}</h1>
+        <h2>#FREESHELP Version</h2>
+        <button class="launcher" onclick="loadGame('movementZone.html')">Launch Movement Zone</button><br><br>
+        <button class="login-btn" onclick="logout()">Logout</button>
+        ${adminPanel}
+        <div id="gameFrame"></div>
+      `;
+    }
+
+    function loadGame(file) {
+      document.getElementById("gameFrame").innerHTML = `<iframe src="${file}"></iframe>`;
+      logEvent("Game loaded: " + file);
+    }
+
+    function logEvent(event) {
+      let logs = JSON.parse(localStorage.getItem("canonLog") || "[]");
+      logs.push({ event, time: new Date().toISOString() });
+      localStorage.setItem("canonLog", JSON.stringify(logs));
+    }
+
+    function logout() {
+      let user = JSON.parse(localStorage.getItem("thebynaUser"));
+      if (user) {
+        user.loggedIn = false;
+        localStorage.setItem("thebynaUser", JSON.stringify(user));
+      }
+      location.reload();
+    }
+
+    function enforceFreeShelp() {
+      if (document.scripts.length > 1) {
+        alert("Contamination detected. Shell shutdown.");
+        document.body.innerHTML = "";
+      }
+    }
+
+    enforceFreeShelp();
+  </script>
+</body>
+</html>
+
